@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>Shadow Store</title>
+<style>
+:root{--bg:#f3f6fa;--card:#fff;--text:#172033;--muted:#687386;--accent:#159b65;--line:#dce3ec}
+body.dark{--bg:#0d1522;--card:#182538;--text:#f5f7fb;--muted:#b4c0d0;--accent:#168cff;--line:#304158}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text);transition:.2s}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:16px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-size:24px;font-weight:800;color:var(--accent);letter-spacing:.3px}
+.tools{display:flex;gap:8px}
+button,select,input,textarea{font:inherit}
+.tools button,.tab{border:1px solid var(--line);background:var(--bg);color:var(--text);padding:10px 13px;border-radius:10px;cursor:pointer}
+.hero{text-align:center;padding:38px 16px 22px}
+.hero h1{margin:0 0 10px;font-size:clamp(25px,5vw,36px)}
+.hero p{margin:0;color:var(--muted);line-height:1.7}
+.wrap{max-width:720px;margin:0 auto;padding:14px 16px 34px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:8px 0 16px}
+.tab{font-weight:700;padding:13px 8px}
+.tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 8px 25px #0000000a}
+.card h2{margin:0 0 18px;font-size:22px}
+label{display:block;font-weight:700;margin:15px 0 7px}
+input,select,textarea{width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+textarea{min-height:105px;resize:vertical}
+.send,.contact{display:block;width:100%;border:0;border-radius:11px;padding:14px;margin-top:18px;background:#25D366;color:#073b20;font-weight:800;text-align:center;text-decoration:none;cursor:pointer}
+.send:hover,.contact:hover{filter:brightness(.96)}
+.note{color:var(--muted);font-size:13px;line-height:1.7;margin:12px 0 0}
+.contact-area{margin-top:18px;text-align:center}
+.contact-area h3{margin:0 0 5px}
+footer{text-align:center;color:var(--muted);padding:22px 12px;font-size:13px}
+@media(max-width:420px){header{padding:13px 4%}.logo{font-size:21px}.card{padding:17px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Shadow Store</div>
+  <div class="tools">
+    <button type="button" id="languageButton">English</button>
+    <button type="button" id="themeButton" aria-label="تغيير الوضع">🌙</button>
+  </div>
+</header>
+
+<section class="hero">
+  <h1 id="welcome">مرحباً بك في Shadow Store</h1>
+  <p id="subtitle">متجرك للشراء والبيع والتبادل بسهولة</p>
+</section>
+
+<main class="wrap">
+  <div class="tabs" role="group" aria-label="نوع الطلب">
+    <button class="tab active" type="button" data-type="buy" id="buyTab">شراء</button>
+    <button class="tab" type="button" data-type="sell" id="sellTab">بيع</button>
+    <button class="tab" type="button" data-type="exchange" id="exchangeTab">تبادل</button>
+  </div>
+
+  <section class="card">
+    <h2 id="formTitle">طلب شراء</h2>
+    <form id="orderForm">
+      <label for="customerName" id="nameLabel">الاسم</label>
+      <input id="customerName" required autocomplete="name" placeholder="اكتب اسمك">
+
+      <label for="customerPhone" id="phoneLabel">رقم هاتفك</label>
+      <input id="customerPhone" type="tel" required autocomplete="tel" placeholder="اكتب رقم هاتفك">
+
+      <label for="category" id="categoryLabel">القسم</label>
+      <select id="category">
+        <option value="games" id="gamesOption">الألعاب</option>
+        <option value="apps" id="appsOption">التطبيقات</option>
+        <option value="social" id="socialOption">تطبيقات التواصل</option>
+        <option value="other" id="otherOption">أخرى</option>
+      </select>
+
+      <label for="item" id="itemLabel">اسم المنتج أو اللعبة</label>
+      <input id="item" required placeholder="اكتب اسم المنتج">
+
+      <label for="details" id="detailsLabel">تفاصيل الطلب</label>
+      <textarea id="details" placeholder="اكتب التفاصيل التي تريدها"></textarea>
+
+      <button class="send" type="submit" id="sendButton">إرسال الطلب عبر واتساب</button>
+      <p class="note" id="formNote">سيفتح واتساب برسالة جاهزة بتفاصيل طلبك. راجع الرسالة ثم اضغط إرسال داخل واتساب.</p>
+    </form>
+  </section>
+
+  <section class="contact-area">
+    <h3 id="contactTitle">طرق التواصل</h3>
+    <a class="contact" href="https://wa.me/970598890526" target="_blank" rel="noopener noreferrer" id="contactButton">تواصل معنا عبر واتساب</a>
+  </section>
+</main>
+
+<footer>© 2026 Shadow Store</footer>
+
+<script>
+const WHATSAPP_NUMBER = "970598890526";
+let orderType = "buy";
+let language = "ar";
+
+const words = {
+  ar: {
+    welcome:"مرحباً بك في Shadow Store",
+    subtitle:"متجرك للشراء والبيع والتبادل بسهولة",
+    buy:"شراء",sell:"بيع",exchange:"تبادل",
+    titles:{buy:"طلب شراء",sell:"طلب بيع",exchange:"طلب تبادل"},
+    name:"الاسم",phone:"رقم هاتفك",category:"القسم",
+    item:"اسم المنتج أو اللعبة",details:"تفاصيل الطلب",
+    send:"إرسال الطلب عبر واتساب",
+    note:"سيفتح واتساب برسالة جاهزة بتفاصيل طلبك. راجع الرسالة ثم اضغط إرسال داخل واتساب.",
+    contactTitle:"طرق التواصل",contact:"تواصل معنا عبر واتساب",
+    placeholders:{name:"اكتب اسمك",phone:"اكتب رقم هاتفك",item:"اكتب اسم المنتج",details:"اكتب التفاصيل التي تريدها"},
+    categories:{games:"الألعاب",apps:"التطبيقات",social:"تطبيقات التواصل",other:"أخرى"},
+    message:{heading:"طلب جديد من Shadow Store",type:"نوع الطلب",name:"الاسم",phone:"رقم الهاتف",category:"القسم",item:"المنتج",details:"التفاصيل"}
+  },
+  en: {
+    welcome:"Welcome to Shadow Store",
+    subtitle:"Your place to buy, sell and exchange",
+    buy:"Buy",sell:"Sell",exchange:"Exchange",
+    titles:{buy:"Purchase Request",sell:"Selling Request",exchange:"Exchange Request"},
+    name:"Your name",phone:"Your phone number",category:"Category",
+    item:"Product or game name",details:"Order details",
+    send:"Send order via WhatsApp",
+    note:"WhatsApp will open with your order details. Review the message, then press Send in WhatsApp.",
+    contactTitle:"Contact us",contact:"Contact us on WhatsApp",
+    placeholders:{name:"Enter your name",phone:"Enter your phone number",item:"Enter product name",details:"Enter the details"},
+    categories:{games:"Games",apps:"Applications",social:"Social media apps",other:"Other"},
+    message:{heading:"New order from Shadow Store",type:"Order type",name:"Name",phone:"Phone",category:"Category",item:"Product",details:"Details"}
+  }
+};
+
+function updatePage(){
+  const t=words[language];
+  document.documentElement.lang=language;
+  document.documentElement.dir=language==="ar"?"rtl":"ltr";
+  document.getElementById("welcome").textContent=t.welcome;
+  document.getElementById("subtitle").textContent=t.subtitle;
+  document.getElementById("buyTab").textContent=t.buy;
+  document.getElementById("sellTab").textContent=t.sell;
+  document.getElementById("exchangeTab").textContent=t.exchange;
+  document.getElementById("formTitle").textContent=t.titles[orderType];
+  document.getElementById("nameLabel").textContent=t.name;
+  document.getElementById("phoneLabel").textContent=t.phone;
+  document.getElementById("categoryLabel").textContent=t.category;
+  document.getElementById("itemLabel").textContent=t.item;
+  document.getElementById("detailsLabel").textContent=t.details;
+  document.getElementById("sendButton").textContent=t.send;
+  document.getElementById("formNote").textContent=t.note;
+  document.getElementById("contactTitle").textContent=t.contactTitle;
+  document.getElementById("contactButton").textContent=t.contact;
+  document.getElementById("customerName").placeholder=t.placeholders.name;
+  document.getElementById("customerPhone").placeholder=t.placeholders.phone;
+  document.getElementById("item").placeholder=t.placeholders.item;
+  document.getElementById("details").placeholder=t.placeholders.details;
+  document.getElementById("gamesOption").textContent=t.categories.games;
+  document.getElementById("appsOption").textContent=t.categories.apps;
+  document.getElementById("socialOption").textContent=t.categories.social;
+  document.getElementById("otherOption").textContent=t.categories.other;
+  document.getElementById("languageButton").textContent=language==="ar"?"English":"العربية";
+  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.type===orderType));
+}
+
+document.querySelectorAll(".tab").forEach(button=>{
+  button.addEventListener("click",()=>{
+    orderType=button.dataset.type;
+    updatePage();
+  });
+});
+
+document.getElementById("languageButton").addEventListener("click",()=>{
+  language=language==="ar"?"en":"ar";
+  updatePage();
+});
+
+document.getElementById("themeButton").addEventListener("click",()=>{
+  document.body.classList.toggle("dark");
+  document.getElementById("themeButton").textContent=
+    document.body.classList.contains("dark")?"☀️":"🌙";
+});
+
+document.getElementById("orderForm").addEventListener("submit",event=>{
+  event.preventDefault();
+  const t=words[language];
+  const categoryText=document.getElementById("category").selectedOptions[0].textContent;
+  const values={
+    name:document.getElementById("customerName").value.trim(),
+    phone:document.getElementById("customerPhone").value.trim(),
+    item:document.getElementById("item").value.trim(),
+    details:document.getElementById("details").value.trim() || (language==="ar"?"لا توجد تفاصيل إضافية":"No extra details")
+  };
+  const lines=[
+    t.message.heading,
+    t.message.type+": "+t.titles[orderType],
+    t.message.name+": "+values.name,
+    t.message.phone+": "+values.phone,
+    t.message.category+": "+categoryText,
+    t.message.item+": "+values.item,
+    t.message.details+": "+values.details
+  ];
+  const url="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(lines.join("\n"));
+  window.open(url,"_blank","noopener,noreferrer");
+});
+
+updatePage();
+</script>
+</body>
+</html>
